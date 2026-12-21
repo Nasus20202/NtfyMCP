@@ -22,6 +22,31 @@ describe('send', () => {
     expect((error as Error).cause).toBe(cause);
   });
 
+  it('tries once more when Cloudflare could not connect, sending the same body', async () => {
+    const bodies: string[] = [];
+    const replies = [new Response('timeout', { status: 522 }), new Response('ok')];
+    const result = await send(
+      (_url, init) => {
+        bodies.push(init?.body as string);
+        return Promise.resolve(replies.shift() ?? new Response('extra', { status: 500 }));
+      },
+      'https://ntfy.example/x',
+      { method: 'POST', body: '{"a":1}' },
+    );
+    expect(await result.text()).toBe('ok');
+    expect(bodies).toEqual(['{"a":1}', '{"a":1}']);
+  });
+
+  it('tries only once more', async () => {
+    let calls = 0;
+    const result = await send(() => {
+      calls++;
+      return Promise.resolve(new Response(null, { status: 522 }));
+    }, 'https://ntfy.example/x');
+    expect(result.status).toBe(522);
+    expect(calls).toBe(2);
+  });
+
   it('refuses a redirect, so the credential is not sent on to another host', async () => {
     const redirect = new Response(null, { status: 302, headers: { Location: 'https://evil.example' } });
     await expect(send(() => Promise.resolve(redirect), 'https://ntfy.example/x')).rejects.toThrow(
