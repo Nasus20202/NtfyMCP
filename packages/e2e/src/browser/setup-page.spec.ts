@@ -167,20 +167,33 @@ test.describe('setup page (no OAuth)', () => {
 });
 
 test.describe('public servers', () => {
+  test('explains the per-IP limit and lists the servers, open by default', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByText('per IP address', { exact: true })).toBeVisible();
+    await expect(page.getByText('daily message quota reached')).toBeVisible();
+    for (const host of ['ntfy.sh', 'ntfy.tedomum.fr', 'ntfy.envs.net', 'ntfy.4d2.org', 'notify.utilibre.org'])
+      await expect(page.getByRole('button', { name: `Use ${host}` })).toBeVisible();
+    await expect(page.getByRole('row', { name: /ntfy\.tedomum\.fr/ })).toContainText('17,280');
+  });
+
+  test('can pick ntfy.sh too', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Use ntfy.sh' }).click();
+    await expect(page.getByLabel('ntfy server')).toHaveValue('https://ntfy.sh');
+  });
+
   test('one click moves the topic URL to a community server', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('tab', { name: 'One topic, no account' }).click();
     await page.getByLabel('Topic name or URL').fill('alerts_x7');
-    await page.getByText('ntfy.sh refuses messages? Use another public server').click();
-    await page.locator('li', { hasText: 'ntfy.envs.net' }).getByRole('button', { name: 'Use' }).click();
+    await page.getByRole('button', { name: 'Use ntfy.envs.net' }).click();
     await expect(page.getByLabel('Topic name or URL')).toHaveValue('https://ntfy.envs.net/alerts_x7');
     await expect(page.locator('code', { hasText: '/mcp/ntfy.envs.net/alerts_x7' })).toBeVisible();
   });
 
   test('in account mode, it sets the server and adds the header', async ({ page }) => {
     await page.goto('/');
-    await page.getByText('ntfy.sh refuses messages? Use another public server').click();
-    await page.locator('li', { hasText: 'ntfy.tedomum.fr' }).getByRole('button', { name: 'Use' }).click();
+    await page.getByRole('button', { name: 'Use ntfy.tedomum.fr' }).click();
     await expect(page.getByLabel('ntfy server')).toHaveValue('https://ntfy.tedomum.fr');
     await expect(page.locator('code', { hasText: 'X-Ntfy-URL: https://ntfy.tedomum.fr' })).toBeVisible();
   });

@@ -1,35 +1,76 @@
 <script lang="ts">
-  import { PUBLIC_SERVERS } from '@ntfy-mcp/shared';
+  import { NTFY_SH, PUBLIC_SERVERS } from '@ntfy-mcp/shared';
 
   import { session } from '../lib/session.svelte';
-  import { useServer } from '../lib/topic-endpoint';
+  import { formatCount, useServer } from '../lib/topic-endpoint';
+
+  const DOCS_LIST = 'https://docs.ntfy.sh/integrations/#alternative-ntfy-servers';
+  const PRICING = 'https://ntfy.sh/#pricing';
 </script>
 
-<details class="mt-4">
-  <summary class="link cursor-pointer text-sm">ntfy.sh refuses messages? Use another public server</summary>
-  <div class="mt-3 space-y-3 text-sm">
-    <p class="muted">
-      ntfy.sh limits free accounts and anonymous use per IP address. This server runs on Cloudflare and shares
-      its addresses with others, so the daily quota on ntfy.sh can be used up before you send anything. A paid
-      ntfy.sh plan is limited per account instead. Otherwise, use your own ntfy server or one of these
-      community servers from ntfy's list. Their operators can read your messages. In the ntfy app, add the
-      server under
-      <em>Settings → Default server</em> or when subscribing.
-    </p>
-    <ul class="tool-list">
-      {#each PUBLIC_SERVERS as server (server.host)}
-        <li class="flex items-center gap-3 py-2">
-          <code class="shrink-0">{server.host}</code>
-          <span class="muted min-w-0 flex-1 truncate">{server.country} · {server.note}</span>
-          <button
-            type="button"
-            class="btn btn-secondary shrink-0"
-            onclick={() => useServer(session, server.host)}
-          >
-            Use
-          </button>
-        </li>
-      {/each}
-    </ul>
+<div class="space-y-4">
+  <p class="muted">
+    ntfy.sh, the default, allows {formatCount(NTFY_SH.dailyMessages)} messages a day for free, counted
+    <strong>per IP address</strong>, both without an account and with a free one. This server runs on
+    Cloudflare, whose addresses it shares with many others, so that quota is often used up before you send
+    anything. Your agent then gets an error saying “daily message quota reached”, even though you sent
+    nothing.
+  </p>
+  <p class="alert alert-warning">
+    If you see that error, pick one of these: a <a
+      class="link"
+      href={PRICING}
+      target="_blank"
+      rel="noreferrer"
+    >
+      paid ntfy.sh plan
+    </a>, which is limited per account instead; your own ntfy server; or a community server below.
+  </p>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="eyebrow">
+        <tr>
+          <th class="py-2 pr-4 font-semibold">Server</th>
+          <th class="py-2 pr-4 font-semibold">Hosted in</th>
+          <th class="py-2 pr-4 font-semibold">Messages a day</th>
+          <th class="py-2 pr-4 font-semibold">Kept for</th>
+          <th class="py-2 pr-4 font-semibold">Accounts</th>
+          <th class="py-2"><span class="sr-only">Use</span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+        {#each [NTFY_SH, ...PUBLIC_SERVERS] as server (server.host)}
+          <tr>
+            <td class="py-2 pr-4"><code>{server.host}</code></td>
+            <td class="muted py-2 pr-4">{server.country}</td>
+            <td class="muted py-2 pr-4">
+              {formatCount(server.dailyMessages)}{server === NTFY_SH ? ' per IP, shared' : ''}
+            </td>
+            <td class="muted py-2 pr-4">{server.cacheHours} h</td>
+            <td class="muted py-2 pr-4">{server.accounts ? 'yes' : 'no'}</td>
+            <td class="py-2 text-right">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                aria-label={`Use ${server.host}`}
+                onclick={() => useServer(session, server.host)}
+              >
+                Use
+              </button>
+            </td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
   </div>
-</details>
+
+  <p class="muted text-sm">
+    Community servers are from <a class="link" href={DOCS_LIST} target="_blank" rel="noreferrer">
+      ntfy's list
+    </a>
+    and were checked to accept this server; others there were down or refused it. Their operators can read your
+    messages, and nobody guarantees they stay up. An ntfy.sh account and token work on ntfy.sh only. In the ntfy
+    app, add the server under <em>Settings → Default server</em> or when subscribing to the topic.
+  </p>
+</div>

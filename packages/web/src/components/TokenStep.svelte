@@ -4,7 +4,6 @@
   import { createToken } from '../lib/api';
   import { session } from '../lib/session.svelte';
   import { randomTopic, topicEndpoint } from '../lib/topic-endpoint';
-  import PublicServers from './PublicServers.svelte';
   import ServerField from './ServerField.svelte';
 
   type Tab = 'paste' | 'password';
@@ -160,5 +159,4 @@
     {#if endpoint?.error}<p class="alert alert-error" role="alert">{endpoint.error}</p>{/if}
     {#if endpoint?.path}<p class="alert alert-success">✓ Topic ready, continue with the next step.</p>{/if}
   {/if}
-  <PublicServers />
 </div>

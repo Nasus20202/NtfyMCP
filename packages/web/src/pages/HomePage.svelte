@@ -4,6 +4,7 @@
   import AgentSetup from '../components/AgentSetup.svelte';
   import ConnectStep from '../components/ConnectStep.svelte';
   import PageLayout from '../components/PageLayout.svelte';
+  import PublicServers from '../components/PublicServers.svelte';
   import Step from '../components/Step.svelte';
   import TokenStep from '../components/TokenStep.svelte';
   import ToolList from '../components/ToolList.svelte';
@@ -17,7 +18,16 @@
 </script>
 
 <PageLayout>
-  <Step n={1} title="Choose how to connect"><TokenStep /></Step>
+  <Step n={1} title="Choose how to connect">
+    <TokenStep />
+    <details
+      class="mt-6 rounded-xl border border-amber-300 bg-amber-50/50 p-4 dark:border-amber-900 dark:bg-amber-950/20"
+      open
+    >
+      <summary class="cursor-pointer font-semibold">Limits, and other servers</summary>
+      <div class="mt-3"><PublicServers /></div>
+    </details>
+  </Step>
   <Step n={2} title="Add it to your agent">
     <AgentSetup />
     <div class="my-8 flex items-center gap-3 text-xs tracking-wide text-slate-500 uppercase">

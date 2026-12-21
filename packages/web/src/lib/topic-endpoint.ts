@@ -44,3 +44,6 @@ export function randomTopic(prefix = 'mcp', random: (n: number) => Uint8Array = 
 }
 
 const randomBytes = (n: number) => crypto.getRandomValues(new Uint8Array(n));
+
+/** A count as people read it: `17,280`. */
+export const formatCount = (n: number): string => n.toLocaleString('en-US');

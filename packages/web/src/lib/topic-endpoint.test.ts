@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { randomTopic, topicEndpoint, useServer } from './topic-endpoint';
+import { formatCount, randomTopic, topicEndpoint, useServer } from './topic-endpoint';
 
 const DEFAULT = 'https://ntfy.sh';
 
@@ -54,5 +54,12 @@ describe('useServer', () => {
     const s = session('topic', '');
     useServer(s, 'ntfy.envs.net');
     expect(s.topic).toMatch(/^https:\/\/ntfy\.envs\.net\/mcp_[a-z2-9]{10}$/);
+  });
+});
+
+describe('formatCount', () => {
+  it('groups thousands', () => {
+    expect(formatCount(17280)).toBe('17,280');
+    expect(formatCount(250)).toBe('250');
   });
 });
