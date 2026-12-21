@@ -1,0 +1,32 @@
+# A real ntfy server for the scenario tests, locked down like a self-hosted one: everything is denied unless an
+# entry below allows it. Users, access and tokens are declared here (ntfy's "provisioned" users), so no setup
+# command runs after start. The password hashes are bcrypt of the passwords in src/ntfy/scenario.ts.
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.38.4@sha256:921f9adcb8687d2e72904519b572f7dafdcba51fc37984d0df5466c88ec15559
+    command: serve
+    labels: [ntfy-mcp-e2e]
+    ports: ['127.0.0.1::80']
+    environment:
+      NTFY_BASE_URL: ${SCENARIO_SERVER}
+      NTFY_CACHE_FILE: /tmp/cache.db
+      NTFY_AUTH_FILE: /tmp/auth.db
+      NTFY_AUTH_DEFAULT_ACCESS: deny-all
+      NTFY_ENABLE_LOGIN: 'true'
+      NTFY_ENABLE_RESERVATIONS: 'true'
+      NTFY_AUTH_USERS: >-
+        alice:$$2b$$10$$eaPsgIdTlElAehKwCX1xReYSvfeYVOWyVUBd9eNMiXdr5VvAU5r82:user,
+        bob:$$2b$$10$$eaPsgIdTlElAehKwCX1xReYSvfeYVOWyVUBd9eNMiXdr5VvAU5r82:user
+      NTFY_AUTH_ACCESS: >-
+        alice:alice-*:rw,
+        bob:bob-*:rw,
+        *:public-*:rw,
+        *:readonly:ro
+      NTFY_AUTH_TOKENS: >-
+        alice:tk_dijdp3gkvco6udavh0ie8yu6z7e7o:scenario,
+        bob:tk_oekv4fzegjwneyx9j82nd44m324ps:scenario
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O - http://localhost/v1/health | grep -q true']
+      interval: 1s
+      timeout: 3s
+      retries: 60
