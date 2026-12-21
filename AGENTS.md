@@ -67,6 +67,9 @@ pnpm run deploy      # not `pnpm deploy`, which is a different built-in command
   follows the same rule: `oauth/sealer.ts` seals client ids, codes, access and refresh tokens (AES-GCM, key from
   `OAUTH_SECRET`), and the access token carries the ntfy token and server. Redirect URIs live inside the sealed
   client id and are matched exactly; never redirect to an unvalidated URI.
+- **Retry only what cannot have arrived.** `send` (`ntfy/http.ts`) repeats a request once on Cloudflare's 522,
+  which means the connection was never made. Never retry anything else: a publish that reached ntfy would be sent
+  twice.
 - **Call `fetch` as a plain function.** On Workers, `this.fetchImpl(...)` throws "Illegal invocation" (regression
   test in `ntfy/client.test.ts`).
 - **Types live in their own files** (`packages/shared/src/api.ts`, `packages/web/src/lib/types/`). API shapes are
@@ -86,6 +89,32 @@ pnpm run deploy      # not `pnpm deploy`, which is a different built-in command
 
 Write the description for the model: say what the tool does and returns, when to prefer a sibling tool, and which
 tool an argument comes from (`describe()` on the argument repeats it).
+
+## Client tests
+
+The client matrix is the most fragile suite, because it drives real CLIs that change often (Renovate bumps them
+weekly). Known adjustments, in `src/clients/`:
+
+- Codex asks before running a tool that is not read-only, and `codex exec` cannot ask, so the driver sets
+  `mcp_servers.ntfy.default_tools_approval_mode="approve"`.
+- opencode's `mcp auth` starts a background service on a fixed port, which an opencode already running on the machine
+  holds; the driver writes a free port to the isolated `service.json` first.
+- Claude Code's sign-in is driven through its terminal UI (`claude-login.py`), which waits for the prompt's footer.
+  Its wording changes between versions and with notices; when the login fails with "the UI never became ready", read
+  the screen in the error and add what the footer says now to `wait_for`.
+
+When a new CLI version breaks a row, fix the driver, not the server, unless the server breaks the MCP spec.
+
+## CI, previews and Renovate
+
+- `ci.yml` runs on pull requests and is reused by `deploy.yml` for `main`. The jobs `Lint, typecheck, test, build`,
+  `Browser tests (Playwright)`, `Client compatibility (claude|codex|opencode)` and `Scenarios (real ntfy in Docker)`
+  are required by the `default` ruleset; a renamed job must be renamed there too.
+- `preview.yml` deploys `wrangler preview --name pr-<n>` with the `previews` block of `wrangler.jsonc` (a Preview
+  inherits nothing from production, so vars are repeated there) and its own `PREVIEW_OAUTH_SECRET`.
+- Every dependency is pinned and Renovate keeps it current: npm packages, Actions (by commit), `.node-version`,
+  `packageManager`, the ntfy image (tag and digest) and the CLIs in `ci.yml` (`# renovate:` comments). Pin anything
+  new the same way so Renovate sees it.
 
 ## Conventions
 

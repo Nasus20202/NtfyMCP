@@ -65,6 +65,9 @@ Set `vars` in `wrangler.jsonc`, or in `.dev.vars` locally. `OAUTH_SECRET` is a s
 With `*`, anyone can use your deployment to reach any public ntfy server; restrict the list if you don't want that.
 Private addresses (localhost, IP literals, `.local`, `.internal`) are refused either way.
 
+Workers sometimes get Cloudflare's HTTP 522 (could not connect) on a first request to ntfy.sh; the Worker then tries
+once more. The request never reached ntfy, so a notification is not sent twice.
+
 ntfy limits anonymous use by IP address, and every request from the Worker comes from Cloudflare's addresses, so
 anonymous users of one deployment can share those limits on ntfy.sh. Signed-in users are limited per account; use an
 access token when it matters.
@@ -122,6 +125,22 @@ pnpm exec wrangler secret put OAUTH_SECRET
 pnpm run deploy
 ```
 
-`wrangler.jsonc` routes the Worker to `ntfymcp.nasus.dev`; change or remove `routes` for your own. Alternatively,
-`deploy.yml` tests and deploys every push to `main`; it needs the repository secrets `CLOUDFLARE_API_TOKEN`,
-`CLOUDFLARE_ACCOUNT_ID` and `OAUTH_SECRET` (and `PREVIEW_OAUTH_SECRET` for pull request previews).
+`wrangler.jsonc` routes the Worker to `ntfymcp.nasus.dev`; change or remove `routes` for your own.
+
+On GitHub, three workflows do this instead:
+
+| Workflow      | When                       | What it does                                                                                                                           |
+| ------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`      | every pull request         | lint, typecheck, unit tests (100% coverage), e2e, a dry-run build; browser tests; one job per agent CLI; scenarios against a real ntfy |
+| `deploy.yml`  | every push to `main`       | runs `ci.yml`, then deploys to production                                                                                              |
+| `preview.yml` | pull request opened/closed | deploys a Worker Preview at `https://pr-<n>-ntfy-mcp.<account>.workers.dev`, comments its URL, deletes it on close                     |
+
+They need the repository secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `OAUTH_SECRET` and
+`PREVIEW_OAUTH_SECRET` (a different value, so a preview cannot mint production tokens; generate both with
+`openssl rand -hex 32`). Pull requests from forks get no secrets and no preview. `main` is protected by a ruleset:
+changes land through pull requests (rebase or squash) once the CI jobs pass.
+
+Dependencies are pinned to exact versions (npm packages, GitHub Actions by commit, the ntfy image by digest, and the
+agent CLIs in `ci.yml` through `# renovate:` comments). [Renovate](https://docs.renovatebot.com) updates all of them
+with the shared preset `github>Nasus20202/renovate`; `renovate.json` adds regenerating the Worker types when
+wrangler changes and one weekly pull request for the agent CLIs.
