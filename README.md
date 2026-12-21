@@ -68,9 +68,22 @@ Private addresses (localhost, IP literals, `.local`, `.internal`) are refused ei
 Workers sometimes get Cloudflare's HTTP 522 (could not connect) on a first request to ntfy.sh; the Worker then tries
 once more. The request never reached ntfy, so a notification is not sent twice.
 
-ntfy limits anonymous use by IP address, and every request from the Worker comes from Cloudflare's addresses, so
-anonymous users of one deployment can share those limits on ntfy.sh. Signed-in users are limited per account; use an
-access token when it matters.
+ntfy.sh limits anonymous use **and free accounts** per IP address (250 messages a day); only paid plans are limited
+per account. Every request from a Worker comes from Cloudflare's addresses, which are shared with everyone else's
+Workers, so ntfy.sh's daily quota is often spent before your users send anything, and publishing fails with HTTP 429
+even with a free account's token. The error tells the model so. Options: a paid ntfy.sh plan, your own ntfy server, or
+a community server from [ntfy's list](https://docs.ntfy.sh/integrations/#alternative-ntfy-servers). These accepted
+requests from a Worker in December 2026 (others on the list were down or refused Cloudflare's connections); they are
+in `packages/shared/src/public-servers.ts`, and the setup page offers them:
+
+| Server                | Hosted in     | Anonymous limit | Notes                                 |
+| --------------------- | ------------- | --------------- | ------------------------------------- |
+| `ntfy.tedomum.fr`     | France        | 17,280 a day    | fastest of the high-limit ones        |
+| `ntfy.envs.net`       | Finland       | 17,280 a day    |                                       |
+| `ntfy.4d2.org`        | United States | 17,280 a day    | accounts, reserved topics, 72 h cache |
+| `notify.utilibre.org` | Germany       | 100 a day       | 1 h cache                             |
+
+Their operators can read the messages, and nobody guarantees their uptime.
 
 ### OAuth tokens
 
