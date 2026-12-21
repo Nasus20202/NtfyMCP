@@ -103,6 +103,19 @@ The URL contains the topic name, so treat it like the topic itself: do not commi
 
 Without a server setting, the default ntfy server is used (`ntfyUrl` in `/api/config`). To use another with option A, also send `X-Ntfy-URL: https://<ntfy-server>` (just the address, with no path). With option B, the user enters it on the consent page; with option C it is part of the URL. The server must be https. If this MCP server refuses it, it only allows certain servers: use the default, or ask the person who runs it.
 
+### When ntfy.sh refuses messages (HTTP 429)
+
+ntfy.sh limits free accounts and anonymous use per IP address. This server runs on Cloudflare Workers, whose addresses
+are shared with others, so ntfy.sh's daily quota may already be spent: a publish then fails with HTTP 429 even for a
+signed-in free account. Tell the user and offer these options:
+
+- a paid ntfy.sh plan, which is limited per account,
+- their own ntfy server,
+- a community server from ntfy's list that accepts this server's requests: `ntfy.tedomum.fr` (France), `ntfy.envs.net`
+  (Finland), `ntfy.4d2.org` (United States; accounts and reserved topics) or `notify.utilibre.org` (Germany; 100
+  messages a day). Use option C with the host, `https://<your-host>/mcp/ntfy.envs.net/<topic>`, or send `X-Ntfy-URL`.
+  The user adds the same server in the ntfy app. Server operators can read the messages.
+
 ## Source
 
 - [Source code](https://github.com/Nasus20202/NtfyMCP): the repository, with a README for the project.
