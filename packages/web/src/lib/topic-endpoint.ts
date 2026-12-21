@@ -1,0 +1,24 @@
+import { parseTopicInput, topicEndpointPath, type TopicError } from '@ntfy-mcp/shared';
+
+/** What the topic field turns into: the endpoint's path, or why there is none yet. */
+export type TopicEndpoint = { path: string; error?: undefined } | { path?: undefined; error: string };
+
+/** The topic endpoint for what the user typed; nothing (and no error) while the field is empty. */
+export function topicEndpoint(input: string, defaultServer: string): TopicEndpoint | undefined {
+  if (input.trim() === '') return undefined;
+  try {
+    return { path: topicEndpointPath(parseTopicInput(input, defaultServer), defaultServer) };
+  } catch (e) {
+    // parseTopicInput throws only TopicError.
+    return { error: (e as TopicError).message };
+  }
+}
+
+/** A hard-to-guess topic name, `<prefix>_<10 random letters and digits>`, as ntfy's docs advise for public servers. */
+export function randomTopic(prefix = 'mcp', random: (n: number) => Uint8Array = randomBytes): string {
+  const alphabet = 'abcdefghijkmnopqrstuvwxyz23456789';
+  const suffix = Array.from(random(10), (b) => alphabet[b % alphabet.length]).join('');
+  return `${prefix}_${suffix}`;
+}
+
+const randomBytes = (n: number) => crypto.getRandomValues(new Uint8Array(n));
