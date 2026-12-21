@@ -78,7 +78,7 @@ describe('ensureOk', () => {
 
   it.each([
     [401, 'access token is wrong'],
-    [429, 'rate limit'],
+    [429, 'ntfy.tedomum.fr, ntfy.envs.net'],
     [400, 'refused the request: x (HTTP 400).'],
   ])('explains HTTP %i', async (status, text) => {
     const error = await ensureOk(Response.json({ error: 'x' }, { status })).catch((e: unknown) => e);
