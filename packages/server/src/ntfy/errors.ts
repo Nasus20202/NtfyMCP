@@ -1,3 +1,5 @@
+import { publicServerHosts } from '@ntfy-mcp/shared';
+
 /** An error reported by the ntfy server itself (its JSON error body). Its message is safe to show to the user. */
 export class NtfyError extends Error {
   override name = 'NtfyError';
@@ -25,7 +27,12 @@ function hint(status: number): string {
     case 403:
       return '. This account (or anonymous access) may not use this topic, or the server forbids it.';
     case 429:
-      return '. A rate limit was hit; wait before trying again.';
+      return (
+        '. A rate limit was hit. ntfy.sh counts free accounts and anonymous use per IP address, and this server ' +
+        'shares its addresses with others, so the daily quota may be spent: tell the user, and suggest a paid ' +
+        `ntfy.sh plan, their own ntfy server, or a public one such as ${publicServerHosts()} (pick it with the ` +
+        'X-Ntfy-URL header, on the sign-in page, or as /mcp/<host>/<topic>).'
+      );
     default:
       return '.';
   }
