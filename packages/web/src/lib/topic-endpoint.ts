@@ -1,5 +1,7 @@
 import { parseTopicInput, topicEndpointPath, type TopicError } from '@ntfy-mcp/shared';
 
+import type { Session } from './types/session';
+
 /** What the topic field turns into: the endpoint's path, or why there is none yet. */
 export type TopicEndpoint = { path: string; error?: undefined } | { path?: undefined; error: string };
 
@@ -12,6 +14,26 @@ export function topicEndpoint(input: string, defaultServer: string): TopicEndpoi
     // parseTopicInput throws only TopicError.
     return { error: (e as TopicError).message };
   }
+}
+
+/**
+ * Switches the session to another ntfy server: the server field in account mode, and in topic mode the topic URL,
+ * keeping the topic name the user typed (or making one up).
+ */
+export function useServer(
+  session: Pick<Session, 'mode' | 'server' | 'topic' | 'defaultServer'>,
+  host: string,
+): void {
+  const server = `https://${host}`;
+  session.server = server;
+  if (session.mode !== 'topic') return;
+  let name: string;
+  try {
+    name = parseTopicInput(session.topic, session.defaultServer).topic;
+  } catch {
+    name = randomTopic();
+  }
+  session.topic = `${server}/${name}`;
 }
 
 /** A hard-to-guess topic name, `<prefix>_<10 random letters and digits>`, as ntfy's docs advise for public servers. */

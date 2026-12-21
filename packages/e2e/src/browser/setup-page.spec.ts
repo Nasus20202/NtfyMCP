@@ -165,3 +165,23 @@ test.describe('setup page (no OAuth)', () => {
     await expect(page.getByRole('heading', { name: 'Choose how to connect' })).toBeVisible();
   });
 });
+
+test.describe('public servers', () => {
+  test('one click moves the topic URL to a community server', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('tab', { name: 'One topic, no account' }).click();
+    await page.getByLabel('Topic name or URL').fill('alerts_x7');
+    await page.getByText('ntfy.sh refuses messages? Use another public server').click();
+    await page.locator('li', { hasText: 'ntfy.envs.net' }).getByRole('button', { name: 'Use' }).click();
+    await expect(page.getByLabel('Topic name or URL')).toHaveValue('https://ntfy.envs.net/alerts_x7');
+    await expect(page.locator('code', { hasText: '/mcp/ntfy.envs.net/alerts_x7' })).toBeVisible();
+  });
+
+  test('in account mode, it sets the server and adds the header', async ({ page }) => {
+    await page.goto('/');
+    await page.getByText('ntfy.sh refuses messages? Use another public server').click();
+    await page.locator('li', { hasText: 'ntfy.tedomum.fr' }).getByRole('button', { name: 'Use' }).click();
+    await expect(page.getByLabel('ntfy server')).toHaveValue('https://ntfy.tedomum.fr');
+    await expect(page.locator('code', { hasText: 'X-Ntfy-URL: https://ntfy.tedomum.fr' })).toBeVisible();
+  });
+});
