@@ -1,9 +1,15 @@
 import { NtfyError, NtfyTransportError } from './errors.ts';
 
 /**
- * Sends one request with `doFetch`, turning a network failure into a transport error. `doFetch` is called as a
- * plain function: Workers rejects the global fetch invoked with any other `this`. Redirects are never followed, so
- * the credential cannot be forwarded to another host.
+ * Cloudflare's answer when it could not open a connection to the server. The request never reached it, so sending
+ * it again cannot publish twice. Workers see it now and then from ntfy.sh, on the first request from a location.
+ */
+const CONNECTION_TIMED_OUT = 522;
+
+/**
+ * Sends one request with `doFetch`, turning a network failure into a transport error, and trying once more when
+ * Cloudflare could not connect. `doFetch` is called as a plain function: Workers rejects the global fetch invoked
+ * with any other `this`. Redirects are never followed, so the credential cannot be forwarded to another host.
  */
 export async function send(
   doFetch: typeof fetch,
@@ -12,7 +18,12 @@ export async function send(
 ): Promise<Response> {
   let response: Response;
   try {
-    response = await doFetch(url, { ...init, redirect: 'manual' });
+    const request = { ...init, redirect: 'manual' } as const;
+    response = await doFetch(url, request);
+    if (response.status === CONNECTION_TIMED_OUT) {
+      await response.body?.cancel();
+      response = await doFetch(url, request);
+    }
   } catch (cause) {
     throw new NtfyTransportError('Could not reach the ntfy server', { cause });
   }
