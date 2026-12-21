@@ -65,6 +65,10 @@ Set `vars` in `wrangler.jsonc`, or in `.dev.vars` locally. `OAUTH_SECRET` is a s
 With `*`, anyone can use your deployment to reach any public ntfy server; restrict the list if you don't want that.
 Private addresses (localhost, IP literals, `.local`, `.internal`) are refused either way.
 
+ntfy limits anonymous use by IP address, and every request from the Worker comes from Cloudflare's addresses, so
+anonymous users of one deployment can share those limits on ntfy.sh. Signed-in users are limited per account; use an
+access token when it matters.
+
 ### OAuth tokens
 
 Client ids, codes, access tokens and refresh tokens are all sealed (AES-256-GCM, key derived from `OAUTH_SECRET`), so
