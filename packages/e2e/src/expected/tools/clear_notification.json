@@ -1,0 +1,7 @@
+{
+  "id": "<id 1>",
+  "time": "<time>",
+  "event": "message_clear",
+  "sequence_id": "job-7",
+  "note": "Cleared on every device."
+}

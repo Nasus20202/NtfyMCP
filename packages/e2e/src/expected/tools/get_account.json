@@ -1,0 +1,41 @@
+{
+  "signed_in": true,
+  "username": "alice",
+  "role": "user",
+  "tier": {
+    "code": "pro",
+    "name": "Pro"
+  },
+  "subscriptions": [
+    {
+      "topic": "alice-alerts",
+      "server": "https://ntfy.example.com",
+      "name": "Alerts"
+    },
+    {
+      "topic": "public-news",
+      "server": "https://ntfy.example.com"
+    }
+  ],
+  "reservations": [
+    {
+      "topic": "alice-alerts",
+      "everyone": "deny-all"
+    }
+  ],
+  "limits": {
+    "basis": "tier",
+    "messages": 5000,
+    "messages_expiry_duration": 43200,
+    "emails": 20,
+    "calls": 0,
+    "reservations": 3,
+    "attachment_total_size": 104857600,
+    "attachment_file_size": 15728640,
+    "attachment_expiry_duration": 10800,
+    "attachment_bandwidth": 524288000
+  },
+  "usage_today": {
+    "messages": 0
+  }
+}

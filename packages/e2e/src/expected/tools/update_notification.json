@@ -1,0 +1,9 @@
+{
+  "id": "<id 1>",
+  "time": "<time>",
+  "event": "message",
+  "sequence_id": "job-7",
+  "message": "Download 50%",
+  "priority": "low",
+  "note": "Delivered to the topic: everyone subscribed to it gets it now (or at `scheduled_for`). Keep `sequence_id` to update, clear or delete it."
+}

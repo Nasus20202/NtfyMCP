@@ -1,0 +1,24 @@
+{
+  "id": "<id 1>",
+  "time": "<time>",
+  "event": "message",
+  "sequence_id": "backup-1",
+  "title": "Backup",
+  "message": "Backup **finished**",
+  "priority": "high",
+  "tags": [
+    "white_check_mark",
+    "nas"
+  ],
+  "markdown": true,
+  "click": "https://nas.example.com/backups",
+  "actions": [
+    {
+      "id": "a0",
+      "action": "view",
+      "label": "Open",
+      "url": "https://nas.example.com"
+    }
+  ],
+  "note": "Delivered to the topic: everyone subscribed to it gets it now (or at `scheduled_for`). Keep `sequence_id` to update, clear or delete it."
+}

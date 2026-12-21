@@ -1,0 +1,29 @@
+{
+  "count": 3,
+  "messages": [
+    {
+      "id": "<id 1>",
+      "time": "<time>",
+      "event": "message",
+      "title": "Disk",
+      "message": "Disk 91% full",
+      "priority": "high",
+      "tags": [
+        "warning"
+      ]
+    },
+    {
+      "id": "<id 2>",
+      "time": "<time>",
+      "event": "message",
+      "sequence_id": "disk",
+      "message": "Disk cleaned"
+    },
+    {
+      "id": "<id 3>",
+      "time": "<time>",
+      "event": "message_clear",
+      "sequence_id": "disk"
+    }
+  ]
+}

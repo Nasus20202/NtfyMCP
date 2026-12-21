@@ -1,0 +1,24 @@
+{
+  "server": "https://ntfy.example.com",
+  "health": {
+    "healthy": true,
+    "role": "active"
+  },
+  "enable_login": true,
+  "require_login": false,
+  "enable_signup": false,
+  "enable_reservations": true,
+  "enable_emails": true,
+  "enable_calls": false,
+  "disallowed_topics": [
+    "docs",
+    "static",
+    "file",
+    "app",
+    "account",
+    "settings",
+    "signup",
+    "login",
+    "v1"
+  ]
+}

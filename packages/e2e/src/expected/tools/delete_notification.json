@@ -1,0 +1,7 @@
+{
+  "id": "<id 1>",
+  "time": "<time>",
+  "event": "message_delete",
+  "sequence_id": "job-7",
+  "note": "Deleted on every device."
+}
