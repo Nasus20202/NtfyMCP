@@ -66,11 +66,11 @@ def read(seconds):
         screen = (screen + ANSI.sub("", data.decode(errors="replace")))[-20000:]
 
 
-def wait_for(text, seconds):
-    """Waits until `text` is on the screen; the UI redraws in place, so spaces and a few letters can be missing."""
+def wait_for(texts, seconds):
+    """Waits until one of `texts` is on the screen; the UI redraws in place, so spaces and a few letters can be missing."""
     end = time.time() + seconds
     while time.time() < end:
-        if text in screen.replace(" ", ""):
+        if any(text in screen.replace(" ", "") for text in texts):
             return True
         read(0.5)
     return False
@@ -97,7 +97,8 @@ def press(keys, pause):
     read(pause)
 
 
-if not wait_for("/effort", 30):
+# The footer under the prompt shows once the UI takes input; what it says varies with the version and with notices.
+if not wait_for(["/effort", "shift+tab", "forshortcuts"], 30):
     fail("the UI never became ready")
 read(2)
 press(b"/mcp\r", 3)
