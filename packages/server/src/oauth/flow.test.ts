@@ -244,7 +244,7 @@ describe('consent rejections', () => {
       token: NTFY_TOKEN,
       server: 'https://evil.example.org',
       respond: () => ({}),
-      error: 'This ntfy server is not allowed on this MCP server',
+      error: 'This ntfy server is not allowed on this server',
       loggedServer: undefined,
     },
     {

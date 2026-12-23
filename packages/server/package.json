@@ -12,6 +12,6 @@
     "@ntfy-mcp/shared": "workspace:*",
     "hono": "5.0.3",
     "zod": "4.6.7",
-    "@mcp-commons/worker": "github:Nasus20202/MCPCommons#semver:^1.4.0&path:/packages/worker"
+    "@mcp-commons/worker": "github:Nasus20202/MCPCommons#semver:^1.10.0&path:/packages/worker"
   }
 }
