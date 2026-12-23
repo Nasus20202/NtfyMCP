@@ -1,20 +1,32 @@
 <script lang="ts">
+  import AgentSetup from '@mcp-commons/web/components/AgentSetup.svelte';
+  import Step from '@mcp-commons/web/components/Step.svelte';
+  import ToolList from '@mcp-commons/web/components/ToolList.svelte';
+  import { needsServerHeader, normalizeServer } from '@ntfy-mcp/shared';
   import { onMount } from 'svelte';
 
-  import AgentSetup from '../components/AgentSetup.svelte';
   import ConnectStep from '../components/ConnectStep.svelte';
   import PageLayout from '../components/PageLayout.svelte';
   import PublicServers from '../components/PublicServers.svelte';
-  import Step from '../components/Step.svelte';
   import TokenStep from '../components/TokenStep.svelte';
-  import ToolList from '../components/ToolList.svelte';
-  import { loadDefaultServer } from '../lib/session.svelte';
+  import { fetchTools } from '../lib/api';
+  import { loadDefaultServer, session } from '../lib/session.svelte';
+  import { agentPrompt, snippetConfig } from '../lib/snippets';
+  import { topicEndpoint } from '../lib/topic-endpoint';
 
   onMount(() => {
     loadDefaultServer().catch(() => {
       // the server field stays empty; the user can type their ntfy server's URL
     });
   });
+
+  const server = $derived(
+    needsServerHeader(session.server, session.defaultServer) ? normalizeServer(session.server) : undefined,
+  );
+  const topicPath = $derived(topicEndpoint(session.topic, session.defaultServer)?.path);
+  const prompt = $derived(
+    session.mode === 'topic' ? agentPrompt({ path: topicPath ?? '/mcp/<topic>' }) : agentPrompt({ server }),
+  );
 </script>
 
 <PageLayout>
@@ -29,7 +41,7 @@
     </details>
   </Step>
   <Step n={2} title="Add it to your agent">
-    <AgentSetup />
+    <AgentSetup config={snippetConfig} {prompt} />
     <div class="my-8 flex items-center gap-3 text-xs tracking-wide text-slate-500 uppercase">
       <span class="h-px flex-1 bg-slate-200 dark:bg-slate-700"></span>
       or add it by hand
@@ -37,5 +49,5 @@
     </div>
     <ConnectStep />
   </Step>
-  <Step n={3} title="What your agent can do"><ToolList /></Step>
+  <Step n={3} title="What your agent can do"><ToolList {fetchTools} /></Step>
 </PageLayout>
