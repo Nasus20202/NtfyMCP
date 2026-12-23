@@ -1,3 +1,5 @@
+import { isoAt } from '@mcp-commons/worker';
+
 import type { NtfyEvent } from '../ntfy/types.ts';
 
 /** Priority names, by ntfy's numbers (1-5); 3 is the default and is left out of results. */
@@ -13,7 +15,7 @@ const priorityName = (n: number | undefined): PriorityName | undefined =>
 export function pickEvent(event: NtfyEvent): Record<string, unknown> {
   const out: Record<string, unknown> = {
     id: event.id,
-    time: event.time,
+    time: isoAt(event.time, 'UTC'),
     event: event.event,
     sequence_id: event.sequence_id === event.id ? undefined : event.sequence_id,
     title: event.title,

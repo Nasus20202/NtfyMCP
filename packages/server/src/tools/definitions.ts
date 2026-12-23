@@ -1,3 +1,4 @@
+import { isoAt, listResult } from '@mcp-commons/worker';
 import { TOPIC_PATTERN } from '@ntfy-mcp/shared';
 import * as z from 'zod/v4';
 
@@ -127,7 +128,7 @@ const SENT_NOTE =
 const sent = (event: ReturnType<typeof pickEvent>, scheduledFor?: number) => ({
   ...event,
   sequence_id: event.sequence_id ?? event.id,
-  ...(scheduledFor && { scheduled_for: scheduledFor }),
+  ...(scheduledFor && { scheduled_for: isoAt(scheduledFor, 'UTC') }),
   note: SENT_NOTE,
 });
 
@@ -233,11 +234,7 @@ export const TOOLS: ToolDefinition[] = [
       });
       const relevant = events.filter((e) => Object.values(NtfyEventType).includes(e.event as never));
       const shown = relevant.slice(-input.limit);
-      return {
-        count: shown.length,
-        ...(relevant.length > shown.length && { more: relevant.length - shown.length }),
-        messages: shown.map(pickEvent),
-      };
+      return listResult('messages', shown.map(pickEvent), relevant.length);
     },
   }),
   defineTool({

@@ -184,7 +184,7 @@ describe('/mcp tools', () => {
     const reply = await callTool(app, ToolName.PublishNotification, { topic: 'alerts', message: 'hi' });
     expect(ntfy.calls[0]?.body).toEqual({ topic: 'alerts', message: 'hi' });
     const result = resultJson(reply);
-    expect(result).toMatchObject({ id: 'msg1', sequence_id: 'msg1', time: 1700000000 });
+    expect(result).toMatchObject({ id: 'msg1', sequence_id: 'msg1', time: '2023-11-14T22:13:20+00:00' });
     expect(result).not.toHaveProperty('scheduled_for');
     expect(String(result.note)).toContain('sequence_id');
   });
@@ -198,7 +198,9 @@ describe('/mcp tools', () => {
       delay: '1h',
     });
     expect(ntfy.calls[0]?.body).toMatchObject({ delay: '1h' });
-    expect(resultJson(reply).scheduled_for).toBe(later);
+    expect(resultJson(reply).scheduled_for).toBe(
+      new Date(later * 1000).toISOString().replace('.000Z', '+00:00'),
+    );
   });
 
   it('updates by publishing again with the sequence id', async () => {
@@ -257,11 +259,19 @@ describe('/mcp tools', () => {
       tags: 'a,b',
     });
     expect(resultJson(reply)).toEqual({
+      total: 3,
       count: 3,
       messages: [
-        { id: 'a', time: 2, event: 'message', message: 'one' },
-        { id: 'b', time: 3, event: 'message', message: 'two', priority: 'max', sequence_id: 's' },
-        { id: 'c', time: 4, event: 'message_delete', sequence_id: 's' },
+        { id: 'a', time: '1970-01-01T00:00:02+00:00', event: 'message', message: 'one' },
+        {
+          id: 'b',
+          time: '1970-01-01T00:00:03+00:00',
+          event: 'message',
+          message: 'two',
+          priority: 'max',
+          sequence_id: 's',
+        },
+        { id: 'c', time: '1970-01-01T00:00:04+00:00', event: 'message_delete', sequence_id: 's' },
       ],
     });
   });
@@ -276,7 +286,7 @@ describe('/mcp tools', () => {
     const { app, ntfy } = setup(() => ndjson(events));
     const reply = await callTool(app, ToolName.PollMessages, { topic: 't', limit: 2 });
     expect(ntfy.calls[0]?.url.searchParams.get('since')).toBe('all');
-    expect(resultJson(reply)).toMatchObject({ count: 2, more: 3, messages: [{ id: 'm3' }, { id: 'm4' }] });
+    expect(resultJson(reply)).toMatchObject({ total: 5, count: 2, messages: [{ id: 'm3' }, { id: 'm4' }] });
   });
 
   it('shows the account without tokens, the sync topic or contact details', async () => {

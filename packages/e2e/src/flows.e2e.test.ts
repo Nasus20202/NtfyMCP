@@ -7,8 +7,8 @@ import { useWorld } from './world.ts';
 interface Sent {
   id: string;
   sequence_id: string;
-  time: number;
-  scheduled_for?: number;
+  time: string;
+  scheduled_for?: string;
 }
 
 interface Polled {
@@ -55,7 +55,9 @@ describe('flows', () => {
       delay: '30m',
       sequence_id: 'standup',
     });
-    expect(sent.scheduled_for).toBeGreaterThan(Math.floor(Date.now() / 1000) + 1700);
+    expect(Date.parse(sent.scheduled_for ?? '')).toBeGreaterThan(
+      (Math.floor(Date.now() / 1000) + 1700) * 1000,
+    );
     expect((await alice().json<Polled>('poll_messages', { topic })).count).toBe(0);
     expect((await alice().json<Polled>('poll_messages', { topic, scheduled: true })).count).toBe(1);
 
