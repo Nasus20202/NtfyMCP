@@ -2,8 +2,6 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
-
 import {
   authorizationUrl,
   type FakeModel,
@@ -15,12 +13,12 @@ import {
   startStack,
   type Step,
 } from '@mcp-commons/e2e';
+import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
 import { ALICE, SERVER_URL } from '../mock/data.ts';
 import { mockServers } from '../mock/ntfy.ts';
 import { type ClientDriver, DRIVERS, installed } from './drivers.ts';
 import { approveAuthorization } from './oauth.ts';
-
 
 /*
  * The verification matrix: each coding-agent CLI (rows) is pointed at the real Worker over HTTP: with the token in

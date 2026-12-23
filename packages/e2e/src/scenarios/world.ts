@@ -1,10 +1,10 @@
 import { randomBytes } from 'node:crypto';
 
+import { type RunningWorker, startWorker } from '@mcp-commons/e2e';
 import { afterAll, beforeAll, beforeEach, inject } from 'vitest';
 
 import { SCENARIO_SERVER } from '../ntfy/docker.ts';
 import { ContainerNetwork } from '../ntfy/forward.ts';
-import { type RunningWorker, startWorker } from '@mcp-commons/e2e';
 
 /** The accounts `docker-compose.yaml` provisions. Both have the same password. */
 export const USERS = {

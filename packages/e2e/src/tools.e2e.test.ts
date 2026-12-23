@@ -1,9 +1,9 @@
 import { join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
-
 import { expectMatchesFile } from '@mcp-commons/e2e';
 import { McpClient } from '@mcp-commons/e2e';
+import { describe, expect, it } from 'vitest';
+
 import { ALICE, SERVER_URL } from './mock/data.ts';
 import { useWorld } from './world.ts';
 

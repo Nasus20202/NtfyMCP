@@ -1,6 +1,5 @@
-import { afterAll, beforeAll, beforeEach, inject } from 'vitest';
-
 import { type RunningWorker, startWorker } from '@mcp-commons/e2e';
+import { afterAll, beforeAll, beforeEach, inject } from 'vitest';
 
 import { SERVER_URL } from './mock/data.ts';
 import { type MockNetwork, type MockNtfy, mockServers } from './mock/ntfy.ts';

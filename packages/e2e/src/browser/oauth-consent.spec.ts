@@ -1,13 +1,12 @@
 import { createHash } from 'node:crypto';
 
+import type { Stack } from '@mcp-commons/e2e';
+import { McpClient } from '@mcp-commons/e2e';
 import type { Page } from '@playwright/test';
 
-import { McpClient } from '@mcp-commons/e2e';
 import { ALICE, CAROL, OTHER_SERVER_URL, SERVER_URL } from '../mock/data.ts';
-import { expect, test } from './fixtures.ts';
-import type { Stack } from '@mcp-commons/e2e';
-
 import type { MockNetwork } from '../mock/ntfy.ts';
+import { expect, test } from './fixtures.ts';
 
 const VERIFIER = 'b'.repeat(64);
 /** Where the connector would receive the code: a loopback address, which OAuth allows over plain http. */
