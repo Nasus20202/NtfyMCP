@@ -1,7 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
 import {
-  agentPrompt,
   claudeCodeCommand,
   codexCommand,
   codexConfig,
@@ -10,31 +7,35 @@ import {
   jsonConfig,
   oauthExamples,
   opencodeConfig,
-  topicExamples,
-} from './snippets';
+} from '@mcp-commons/web/lib/snippets.ts';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { agentPrompt, snippetConfig, topicExamples } from './snippets';
 
 beforeEach(() => vi.stubGlobal('location', { origin: 'https://mcp.example' }));
 
 describe('connectionHeaders', () => {
   it('sends only Authorization for the default server', () => {
-    expect(connectionHeaders({ token: 't' })).toEqual({ Authorization: 'Bearer t' });
+    expect(connectionHeaders(snippetConfig, { credential: 't' })).toEqual({ Authorization: 'Bearer t' });
   });
 
   it('adds the server header for a custom server', () => {
-    expect(connectionHeaders({ token: 't', server: 'https://ntfy.example.com' })).toEqual({
-      Authorization: 'Bearer t',
-      'X-Ntfy-URL': 'https://ntfy.example.com',
-    });
+    expect(connectionHeaders(snippetConfig, { credential: 't', apiUrl: 'https://ntfy.example.com' })).toEqual(
+      {
+        Authorization: 'Bearer t',
+        'X-Ntfy-URL': 'https://ntfy.example.com',
+      },
+    );
   });
 
   it('sends nothing without a token', () => {
-    expect(connectionHeaders({})).toEqual({});
+    expect(connectionHeaders(snippetConfig, {})).toEqual({});
   });
 });
 
 describe('snippets', () => {
   it('renders a generic JSON config', () => {
-    const cfg = JSON.parse(jsonConfig({ token: 't', server: 'https://n.example' })) as {
+    const cfg = JSON.parse(jsonConfig(snippetConfig, { credential: 't', apiUrl: 'https://n.example' })) as {
       mcpServers: Record<string, unknown>;
     };
     expect(cfg.mcpServers.ntfy).toEqual({
@@ -45,14 +46,14 @@ describe('snippets', () => {
   });
 
   it('renders a Claude Code command with one --header per header', () => {
-    const cmd = claudeCodeCommand({ token: 't', server: 'https://n.example' });
+    const cmd = claudeCodeCommand(snippetConfig, { credential: 't', apiUrl: 'https://n.example' });
     expect(cmd).toContain('claude mcp add --transport http ntfy https://mcp.example/mcp');
     expect(cmd.match(/--header/g)).toHaveLength(2);
   });
 
   it('renders OpenCode and Codex configs with the headers', () => {
-    const details = { token: 't', server: 'https://n.example' };
-    expect(JSON.parse(opencodeConfig(details))).toMatchObject({
+    const details = { credential: 't', apiUrl: 'https://n.example' };
+    expect(JSON.parse(opencodeConfig(snippetConfig, details))).toMatchObject({
       mcp: {
         ntfy: {
           type: 'remote',
@@ -61,7 +62,7 @@ describe('snippets', () => {
         },
       },
     });
-    expect(codexConfig(details)).toBe(
+    expect(codexConfig(snippetConfig, details)).toBe(
       '[mcp_servers.ntfy]\nurl = "https://mcp.example/mcp"\n' +
         'http_headers = { "Authorization" = "Bearer t", "X-Ntfy-URL" = "https://n.example" }',
     );
@@ -69,12 +70,14 @@ describe('snippets', () => {
 
   it('lists the same agents for headers and OAuth, and OAuth examples carry no credentials', () => {
     const titles = (list: { title: string }[]) => list.map((e) => e.title);
-    expect(titles(oauthExamples())).toEqual(titles(headerExamples({ token: 't' })));
-    expect(oauthExamples().every((e) => !/Bearer|token-env|headers/i.test(e.code))).toBe(true);
+    expect(titles(oauthExamples(snippetConfig))).toEqual(
+      titles(headerExamples(snippetConfig, { credential: 't' })),
+    );
+    expect(oauthExamples(snippetConfig).every((e) => !/Bearer|token-env|headers/i.test(e.code))).toBe(true);
   });
 
   it('reads the Codex token from an environment variable', () => {
-    const cmd = codexCommand({ token: 't' });
+    const cmd = codexCommand(snippetConfig, { credential: 't' });
     expect(cmd).toContain('export NTFY_MCP_TOKEN=t');
     expect(cmd).toContain(
       'codex mcp add ntfy --url https://mcp.example/mcp --bearer-token-env-var NTFY_MCP_TOKEN',
@@ -82,10 +85,11 @@ describe('snippets', () => {
   });
 
   it('warns that commands cannot set a custom server, only when one is chosen', () => {
-    const note = (server?: string) =>
-      headerExamples({ token: 't', server }).find((e) => e.title === 'Codex: command')?.note;
+    const note = (apiUrl?: string) =>
+      headerExamples(snippetConfig, { credential: 't', apiUrl }).find((e) => e.title === 'Codex: command')
+        ?.note;
     expect(note()).toBeUndefined();
-    expect(note('https://n.example')).toMatch(/custom server/);
+    expect(note('https://n.example')).toMatch(/custom ntfy server/);
   });
 
   it('points topic examples at the topic endpoint, with no headers at all', () => {
@@ -94,7 +98,7 @@ describe('snippets', () => {
       expect(example.code).toContain('https://mcp.example/mcp/alerts');
       expect(example.code).not.toMatch(/header|Bearer|token/i);
     }
-    expect(codexConfig({ path: '/mcp/alerts' })).toBe(
+    expect(codexConfig(snippetConfig, { path: '/mcp/alerts' })).toBe(
       '[mcp_servers.ntfy]\nurl = "https://mcp.example/mcp/alerts"',
     );
   });
