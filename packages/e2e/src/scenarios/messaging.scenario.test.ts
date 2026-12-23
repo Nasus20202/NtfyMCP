@@ -7,7 +7,7 @@ interface Sent {
   id: string;
   sequence_id: string;
   time: number;
-  scheduled_for?: number;
+  scheduled_for?: string;
 }
 
 interface Polled {
@@ -89,7 +89,9 @@ describe('sending and reading notifications on a real ntfy server', () => {
       delay: '1h',
       sequence_id: 'later',
     });
-    expect(sent.scheduled_for).toBeGreaterThan(Math.floor(Date.now() / 1000) + 3500);
+    expect(Date.parse(sent.scheduled_for ?? '')).toBeGreaterThan(
+      (Math.floor(Date.now() / 1000) + 3500) * 1000,
+    );
     expect((await alice().json<Polled>('poll_messages', { topic })).count).toBe(0);
     expect((await alice().json<Polled>('poll_messages', { topic, scheduled: true })).count).toBe(1);
     await alice().json('delete_notification', { topic, sequence_id: 'later' });
