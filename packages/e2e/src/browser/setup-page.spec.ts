@@ -90,7 +90,7 @@ test.describe('setup page (no OAuth)', () => {
       data: mcpCall('get_account'),
     });
     expect(await response.text()).toContain('\\"username\\":\\"bob\\"');
-    expect(stack.ntfy.requests.at(-1)?.user).toBe('bob');
+    expect(stack.network.ntfy.requests.at(-1)?.user).toBe('bob');
   });
 
   test('shows ntfy’s refusal of a wrong password', async ({ page }) => {
@@ -142,7 +142,7 @@ test.describe('setup page (no OAuth)', () => {
     });
     expect(response.status()).toBe(200);
     await response.text();
-    expect(stack.ntfy.delivered('public-browser')).toEqual([
+    expect(stack.network.ntfy.delivered('public-browser')).toEqual([
       expect.objectContaining({ message: 'from the browser test' }),
     ]);
   });

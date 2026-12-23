@@ -2,15 +2,23 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import {
+  authorizationUrl,
+  type FakeModel,
+  McpClient,
+  run,
+  type RunResult,
+  type Stack,
+  startFakeModel,
+  startStack,
+  type Step,
+} from '@mcp-commons/e2e';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
-import { type Stack, startStack } from '../browser/stack.ts';
-import { McpClient } from '../mcp.ts';
-import { ALICE } from '../mock/data.ts';
+import { ALICE, SERVER_URL } from '../mock/data.ts';
+import { mockServers } from '../mock/ntfy.ts';
 import { type ClientDriver, DRIVERS, installed } from './drivers.ts';
-import { type FakeModel, startFakeModel, type Step } from './fake-model.ts';
-import { approveAuthorization, authorizationUrl } from './oauth.ts';
-import { run, type RunResult } from './run.ts';
+import { approveAuthorization } from './oauth.ts';
 
 /*
  * The verification matrix: each coding-agent CLI (rows) is pointed at the real Worker over HTTP: with the token in
@@ -96,7 +104,7 @@ const environment = (driver: ClientDriver, setup: Parameters<ClientDriver['env']
 
 describe.each(MATRIX)('$name', ({ driver, auth }) => {
   const version = installed(driver.command);
-  let stack: Stack;
+  let stack: Stack<ReturnType<typeof mockServers>['network']>;
   let model: FakeModel;
   let result: RunResult;
   let signIn: RunResult | undefined;
@@ -113,13 +121,20 @@ describe.each(MATRIX)('$name', ({ driver, auth }) => {
         home = mkdtempSync(join(tmpdir(), `mcp-client-${driver.command}-`));
         const cwd = join(home, 'work');
         mkdirSync(cwd);
-        stack = await startStack({ bundleDir: inject('bundleDir'), webDir: inject('webDir'), oauth: true });
+        stack = await startStack({
+          bundleDir: inject('bundleDir'),
+          webDir: inject('webDir'),
+          name: 'ntfy-mcp',
+          network: () => mockServers().network,
+          env: { NTFY_URL: SERVER_URL, ALLOWED_NTFY_HOSTS: '*' },
+          oauth: true,
+        });
         model = await startFakeModel(driver.invoker, cases);
         // On the topic endpoint, the token is still sent: the topic is Alice's, and protected.
         const setup = {
           modelUrl: model.url,
           mcpUrl: `${stack.url}/mcp${auth === 'topic' ? `/${TOPIC}` : ''}`,
-          token: auth === 'oauth' ? undefined : ALICE.token,
+          credential: auth === 'oauth' ? undefined : ALICE.token,
           home,
         };
         const env = environment(driver, setup);
@@ -142,7 +157,7 @@ describe.each(MATRIX)('$name', ({ driver, auth }) => {
         }
 
         result = await run(driver.command, driver.args(setup), { env, cwd, timeoutMs: RUN_TIMEOUT_MS });
-        requests = stack.ntfy.requests.map((r) => ({
+        requests = stack.network.ntfy.requests.map((r) => ({
           call: `${r.method} ${r.url.pathname}`,
           authorization: r.authorization,
         }));

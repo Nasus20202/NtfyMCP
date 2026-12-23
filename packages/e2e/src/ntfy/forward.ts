@@ -1,4 +1,4 @@
-import type { Outbound } from '../worker.ts';
+import type { Outbound } from '@mcp-commons/e2e';
 
 /** One request the Worker sent to the container. */
 export interface Forwarded {

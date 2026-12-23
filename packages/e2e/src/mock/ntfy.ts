@@ -442,9 +442,15 @@ export class MockNtfy {
 export class MockNetwork {
   readonly servers: MockNtfy[];
   readonly stray: URL[] = [];
+  /** The Worker's default ntfy server. */
+  readonly ntfy: MockNtfy;
+  /** A second, self-hosted server, which callers may select when the Worker allows it. */
+  readonly other: MockNtfy;
 
-  constructor(...servers: MockNtfy[]) {
-    this.servers = servers;
+  constructor(ntfy: MockNtfy, other: MockNtfy) {
+    this.ntfy = ntfy;
+    this.other = other;
+    this.servers = [ntfy, other];
   }
 
   reset(): void {

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "test:browser": "playwright test",
+    "test:browser": "NODE_OPTIONS=--experimental-strip-private-modules playwright test",
     "typecheck": "tsc -p tsconfig.json",
     "test:clients": "vitest run --config vitest.clients.config.ts",
     "test:scenarios": "vitest run --config vitest.scenarios.config.ts"
@@ -13,7 +13,8 @@
   "devDependencies": {
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
-    "miniflare": "5.20261216.0"
+    "miniflare": "5.20261216.0",
+    "@mcp-commons/e2e": "github:Nasus20202/MCPCommons#semver:^1.1.0&path:/packages/e2e"
   },
   "dependencies": {
     "@ntfy-mcp/shared": "workspace:*"

@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto';
 
+import type { Stack } from '@mcp-commons/e2e';
+import { McpClient } from '@mcp-commons/e2e';
 import type { Page } from '@playwright/test';
 
-import { McpClient } from '../mcp.ts';
 import { ALICE, CAROL, OTHER_SERVER_URL, SERVER_URL } from '../mock/data.ts';
+import type { MockNetwork } from '../mock/ntfy.ts';
 import { expect, test } from './fixtures.ts';
-import type { Stack } from './stack.ts';
 
 const VERIFIER = 'b'.repeat(64);
 /** Where the connector would receive the code: a loopback address, which OAuth allows over plain http. */
@@ -14,7 +15,7 @@ const CALLBACK_PATH = '/connector/callback';
 test.use({ oauth: true });
 
 /** Registers a client and opens its authorization request in the browser. */
-async function startAuthorization(page: Page, stack: Stack) {
+async function startAuthorization(page: Page, stack: Stack<MockNetwork>) {
   const redirectUri = `${stack.url}${CALLBACK_PATH}`;
   const registered = await page.request.post('/oauth/register', {
     data: { redirect_uris: [redirectUri], client_name: 'Browser test' },
