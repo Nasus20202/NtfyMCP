@@ -1,6 +1,6 @@
 import type { TestProject } from 'vitest/node';
 
-import { buildWebApp, bundleWorker } from '../build.ts';
+import { buildWebApp, bundleWorker } from '@mcp-commons/e2e';
 
 declare module 'vitest' {
   export interface ProvidedContext {

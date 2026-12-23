@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, beforeEach, inject } from 'vitest';
 
+import { type RunningWorker, startWorker } from '@mcp-commons/e2e';
+
+import { SERVER_URL } from './mock/data.ts';
 import { type MockNetwork, type MockNtfy, mockServers } from './mock/ntfy.ts';
-import { type RunningWorker, startWorker } from './worker.ts';
 
 export interface World {
   worker: RunningWorker;
@@ -21,7 +23,13 @@ export function useWorld(env: Record<string, string> = {}, options: { clearLogs?
   const world = mockServers() as World;
 
   beforeAll(async () => {
-    world.worker = await startWorker({ bundleDir: inject('bundleDir'), network: world.network, env });
+    world.worker = await startWorker({
+      bundleDir: inject('bundleDir'),
+      name: 'ntfy-mcp',
+      network: world.network,
+      defaults: { NTFY_URL: SERVER_URL, ALLOWED_NTFY_HOSTS: '' },
+      env,
+    });
   });
   afterAll(async () => {
     await world.worker.stop();

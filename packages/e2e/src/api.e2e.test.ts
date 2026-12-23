@@ -1,7 +1,7 @@
 import type { ConfigResponse, ErrorResponse, ExchangeResponse, ToolsResponse } from '@ntfy-mcp/shared';
 import { describe, expect, it } from 'vitest';
 
-import { McpClient } from './mcp.ts';
+import { McpClient } from '@mcp-commons/e2e';
 import { ALICE, OTHER_SERVER_URL, SERVER_URL } from './mock/data.ts';
 import { useWorld } from './world.ts';
 

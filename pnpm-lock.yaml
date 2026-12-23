@@ -240,6 +240,9 @@ importers:
         specifier: workspace:*
         version: link:../shared
     devDependencies:
+      '@mcp-commons/e2e':
+        specifier: github:Nasus20202/MCPCommons#semver:^1.1.0&path:/packages/e2e
+        version: https://codeload.github.com/Nasus20202/MCPCommons/tar.gz/4e53f84968f79eacb50412b00baa963236a9a792#path:/packages/e2e(@playwright/test@1.66.1)(miniflare@5.20261216.0(@types/node@26.6.12))(vitest@5.1.2)
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
@@ -793,6 +796,14 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
+
+  '@mcp-commons/e2e@https://codeload.github.com/Nasus20202/MCPCommons/tar.gz/4e53f84968f79eacb50412b00baa963236a9a792#path:/packages/e2e':
+    resolution: {gitHosted: true, integrity: sha512-bX61zpFsqj8NZFLiXo4WnqngVvojLt7LOm5LiypHpqnafG6cAs2DbkF51lt4FomzLID2irif5akv4dNl0SHUQw==, path: /packages/e2e, tarball: https://codeload.github.com/Nasus20202/MCPCommons/tar.gz/4e53f84968f79eacb50412b00baa963236a9a792}
+    version: 0.1.0
+    peerDependencies:
+      '@playwright/test': 1.66.1
+      miniflare: 5.20261216.0
+      vitest: 5.1.2
 
   '@modelcontextprotocol/core@2.6.0':
     resolution: {integrity: sha512-FQ6rdYfD52Nn+wQCUYi+QpHNvFfiBobEcWyUYsWCo4gbmwHoaDwaTTjRQccRW7d4MtfQgdG1JlNlkGh5OzR5bA==}
@@ -2669,6 +2680,12 @@ snapshots:
       keyv: 5.6.0
 
   '@keyv/serialize@1.1.1': {}
+
+  '@mcp-commons/e2e@https://codeload.github.com/Nasus20202/MCPCommons/tar.gz/4e53f84968f79eacb50412b00baa963236a9a792#path:/packages/e2e(@playwright/test@1.66.1)(miniflare@5.20261216.0(@types/node@26.6.12))(vitest@5.1.2)':
+    dependencies:
+      '@playwright/test': 1.66.1
+      miniflare: 5.20261216.0(@types/node@26.6.12)
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0))
 
   '@modelcontextprotocol/core@2.6.0':
     dependencies:

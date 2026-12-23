@@ -1,9 +1,9 @@
 import type { ExchangeResponse } from '@ntfy-mcp/shared';
 import { describe, expect, it } from 'vitest';
 
-import { McpClient, textOf } from '../mcp.ts';
+import { McpClient, textOf } from '@mcp-commons/e2e';
 import { SCENARIO_SERVER } from '../ntfy/docker.ts';
-import { OAUTH_SECRET } from '../worker.ts';
+import { OAUTH_SECRET } from '@mcp-commons/e2e';
 import { USERS, useScenario } from './world.ts';
 
 describe('who may do what, as the real ntfy server decides', () => {

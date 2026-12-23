@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { McpClient, textOf } from '../mcp.ts';
+import { McpClient, textOf } from '@mcp-commons/e2e';
 import { USERS, useScenario } from './world.ts';
 
 interface Sent {

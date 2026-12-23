@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { McpClient, rpc } from './mcp.ts';
+import { McpClient, rpc } from '@mcp-commons/e2e';
 import { ALICE, BOB, CAROL, OTHER_SERVER_URL, SERVER_URL } from './mock/data.ts';
 import { useWorld } from './world.ts';
 
