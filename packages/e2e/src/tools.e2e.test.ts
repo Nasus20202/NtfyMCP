@@ -20,7 +20,13 @@ function normalise(value: unknown): unknown {
       if (!ids.has(v)) ids.set(v, `<id ${ids.size + 1}>`);
       return ids.get(v);
     }
-    if (typeof v === 'number' && ['time', 'scheduled_for', 'reset_at'].includes(key)) return '<time>';
+    if (typeof v === 'number' && ['reset_at'].includes(key)) return '<time>';
+    if (
+      typeof v === 'string' &&
+      /^\d{4}-\d{2}-\d{2}T.*[+-]\d{2}:\d{2}$/.test(v) &&
+      ['time', 'scheduled_for'].includes(key)
+    )
+      return '<time>';
     return v;
   };
   return walk(value);

@@ -32,7 +32,7 @@ describe('pickEvent', () => {
       }),
     ).toEqual({
       id: 'a',
-      time: 1,
+      time: '1970-01-01T00:00:01+00:00',
       event: 'message',
       sequence_id: 'seq',
       title: 'T',
@@ -58,7 +58,7 @@ describe('pickEvent', () => {
         priority: 3,
         content_type: 'x',
       }),
-    ).toEqual({ id: 'a', time: 1, event: 'message' });
+    ).toEqual({ id: 'a', time: '1970-01-01T00:00:01+00:00', event: 'message' });
   });
 });
 
