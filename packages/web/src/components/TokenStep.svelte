@@ -36,8 +36,7 @@
     <button
       role="tab"
       aria-selected={session.mode === 'token'}
-      class="tab"
-      class:tab-active={session.mode === 'token'}
+      class={['tab', { 'tab-active': session.mode === 'token' }]}
       onclick={() => (session.mode = 'token')}
     >
       With an account
@@ -45,8 +44,7 @@
     <button
       role="tab"
       aria-selected={session.mode === 'topic'}
-      class="tab"
-      class:tab-active={session.mode === 'topic'}
+      class={['tab', { 'tab-active': session.mode === 'topic' }]}
       onclick={() => (session.mode = 'topic')}
     >
       One topic, no account
@@ -64,8 +62,7 @@
       <button
         role="tab"
         aria-selected={tab === 'paste'}
-        class="tab"
-        class:tab-active={tab === 'paste'}
+        class={['tab', { 'tab-active': tab === 'paste' }]}
         onclick={() => (tab = 'paste')}
       >
         Paste a token
@@ -73,8 +70,7 @@
       <button
         role="tab"
         aria-selected={tab === 'password'}
-        class="tab"
-        class:tab-active={tab === 'password'}
+        class={['tab', { 'tab-active': tab === 'password' }]}
         onclick={() => (tab = 'password')}
       >
         Sign in with a password
