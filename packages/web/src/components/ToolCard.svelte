@@ -14,9 +14,10 @@
     <h3 class="shrink-0 font-mono text-sm font-semibold">{tool.name}</h3>
     <span class="muted min-w-0 flex-1 truncate text-sm">{summary(tool.description)}</span>
     <span
-      class="badge hidden shrink-0 sm:inline"
-      class:badge-sends={badge === 'sends'}
-      class:badge-destructive={badge === 'deletes'}
+      class={[
+        'badge hidden shrink-0 sm:inline',
+        { 'badge-sends': badge === 'sends', 'badge-destructive': badge === 'deletes' },
+      ]}
     >
       {badge}
     </span>
@@ -33,7 +34,7 @@
           <dt>
             <code class="param-name">{arg.name}</code>
             <span class="param-type">{arg.type}</span>
-            <span class="param-flag" class:param-required={arg.required}>
+            <span class={['param-flag', { 'param-required': arg.required }]}>
               {arg.required ? 'required' : 'optional'}
             </span>
           </dt>
