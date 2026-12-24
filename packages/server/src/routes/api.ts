@@ -1,10 +1,9 @@
+import { type AppEnv, limitBody } from '@mcp-commons/worker';
 import type { ConfigResponse, ExchangeResponse, ToolInfo, ToolsResponse } from '@ntfy-mcp/shared';
 import { TOKEN_LABEL } from '@ntfy-mcp/shared';
 import { Hono } from 'hono';
 import * as z from 'zod/v4';
 
-import { limitBody } from '../http/body-limit.ts';
-import type { AppEnv } from '../http/context.ts';
 import type { Logger } from '../logger.ts';
 import { createAccessToken } from '../ntfy/client.ts';
 import type { ServerPolicy } from '../server-policy.ts';

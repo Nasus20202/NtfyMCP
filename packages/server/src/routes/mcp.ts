@@ -1,9 +1,8 @@
+import { type AppEnv, mcpClientFrom } from '@mcp-commons/worker';
 import { topicFromPath } from '@ntfy-mcp/shared';
 import { type Context, Hono } from 'hono';
 
 import { authenticate, topicCaller } from '../http/auth.ts';
-import { mcpClientFrom } from '../http/client-info.ts';
-import type { AppEnv } from '../http/context.ts';
 import { HttpError } from '../http/errors.ts';
 import type { Logger } from '../logger.ts';
 import type { Caller, McpEndpoint } from '../mcp.ts';

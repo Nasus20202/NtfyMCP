@@ -1,8 +1,8 @@
+import type { AppEnv } from '@mcp-commons/worker';
 import { Hono } from 'hono';
 
 import type { AppConfig } from './config.ts';
 import { clientInfo } from './http/client-info.ts';
-import type { AppEnv } from './http/context.ts';
 import { errorHandler, jsonError } from './http/errors.ts';
 import { requestLogger } from './http/request-logger.ts';
 import { type Logger, silentLogger } from './logger.ts';

@@ -11,12 +11,13 @@ pnpm workspaces, TypeScript throughout (Node and pnpm versions are pinned in `.n
 - `packages/shared`: types and pure logic used by both sides (API bodies, header names, topic names and topic
   endpoint paths). Consumed as source, no build step.
 - `packages/server`: the Worker. Entry `src/worker.ts`; Hono app in `app.ts`; MCP endpoint `mcp.ts`; `ntfy/` client;
-  `tools/`; `oauth/` and `routes/oauth.ts`. `routes/mcp.ts` serves `/mcp` (account, authenticated) and
-  `/mcp/<topic>`, `/mcp/<host>/<topic>` (bound to one topic, no account).
-- `packages/web`: Svelte 5 + Tailwind 4, built by Vite into `packages/web/dist` and served as static assets. Besides
-  the setup page it holds the OAuth consent screen at `/connect` (`/oauth/authorize` redirects there; `/oauth/request`
-  and `POST /oauth/authorize` are its JSON backend). `public/_headers` gives it a no-framing CSP.
-- `packages/e2e`: end-to-end tests. They run the bundled Worker in workerd (Miniflare) with the outbound network
+  `tools/`; `oauth/` and `routes/oauth.ts` (delegating to `@mcp-commons/worker`). `routes/mcp.ts` serves `/mcp`
+  (account, authenticated) and `/mcp/<topic>`, `/mcp/<host>/<topic>` (bound to one topic, no account).
+- `packages/web`: Svelte 5 + Tailwind 4, built by Vite into `packages/web/dist` and served as static assets, sharing
+  UI components and helpers from `@mcp-commons/web`. Besides the setup page it holds the OAuth consent screen at
+  `/connect` (`/oauth/authorize` redirects there; `/oauth/request` and `POST /oauth/authorize` are its JSON backend).
+  `public/_headers` gives it a no-framing CSP.
+- `packages/e2e`: end-to-end tests (using `@mcp-commons/e2e`). They run the bundled Worker in workerd (Miniflare) with the outbound network
   replaced by mock ntfy servers (`src/mock/ntfy.ts`, faithful to ntfy 2.38: its error codes, access rules, the JSON
   stream of a poll, updates and deletes as appended events); `src/worker.ts` boots it, `src/world.ts` is the
   per-suite setup. Browser tests (Playwright, `src/browser/*.spec.ts`, `pnpm test:browser`) drive the built setup
@@ -121,7 +122,7 @@ When a new CLI version breaks a row, fix the driver, not the server, unless the 
 - Strict TypeScript with `erasableSyntaxOnly`: no enums, namespaces or constructor parameter properties; use
   `as const` objects with a matching type. Import local files with the `.ts` extension. Zod is imported as `zod/v4`.
 - Interfaces, not type aliases, for object shapes (an ESLint rule).
-- Style is enforced by ESLint (type-aware) and Prettier; run `pnpm format` instead of fixing it by hand. `no-console`
+- Style is enforced by ESLint (type-aware) and Prettier (shared via `@mcp-commons/config` alongside `tsconfig.base.json`); run `pnpm format` instead of fixing it by hand. `no-console`
   is an error; the logger is the one place that may use the console.
 - Keep Svelte components thin: logic goes in `packages/web/src/lib` (or `shared`) where it is unit tested and counted
   in coverage.
