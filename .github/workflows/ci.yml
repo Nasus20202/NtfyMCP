@@ -16,7 +16,7 @@ concurrency:
 jobs:
   ci:
     name: CI
-    uses: Nasus20202/MCPCommons/.github/workflows/mcp-ci.yml@a6fbb680c48f268c257a0ab03acfa707aae65cd8 # 1.24.0
+    uses: Nasus20202/MCPCommons/.github/workflows/mcp-ci.yml@f7b641b66b31411cfb57fbc201d0d0816f13442b # 1.26.0
     with:
       e2e-package: '@ntfy-mcp/e2e'
       e2e-label: 'a mock ntfy'
