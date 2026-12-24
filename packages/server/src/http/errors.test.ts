@@ -1,10 +1,10 @@
+import type { AppEnv } from '@mcp-commons/worker';
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
 import * as z from 'zod/v4';
 
 import { createLogger } from '../logger.ts';
 import { NtfyTransportError } from '../ntfy/errors.ts';
-import type { AppEnv } from './context.ts';
 import { errorHandler, pathOf } from './errors.ts';
 
 function appThrowing(error: unknown) {

@@ -1,7 +1,7 @@
+import { tokenFingerprint } from '@mcp-commons/worker';
 import { describe, expect, it } from 'vitest';
 
 import { callTool, MCP_HEADERS, readReply, resultJson, rpc, setup, USER_TOKEN } from './app-test-utils.ts';
-import { tokenFingerprint } from './http/client-info.ts';
 import { ndjson, ntfyError, TEST_SERVER, testConfig } from './test-utils.ts';
 import { ToolName } from './tools/names.ts';
 

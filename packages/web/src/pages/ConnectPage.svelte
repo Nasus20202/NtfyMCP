@@ -22,7 +22,7 @@
     robots.content = 'noindex';
     document.head.append(robots);
 
-    fetchAuthorizeContext(query).then(
+    fetchAuthorizeContext<AuthorizeContextResponse>(query).then(
       (loaded) => {
         context = loaded;
         server = loaded.defaultServer;
