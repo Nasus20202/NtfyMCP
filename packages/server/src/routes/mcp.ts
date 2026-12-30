@@ -1,4 +1,4 @@
-import { type AppEnv, mcpClientFrom } from '@mcp-commons/worker';
+import { type AppEnv, mcpClientFrom, mcpMethodsFrom } from '@mcp-commons/worker';
 import { topicFromPath } from '@ntfy-mcp/shared';
 import { type Context, Hono } from 'hono';
 
@@ -24,12 +24,21 @@ export function mcpRoutes(deps: {
 
   const serve = async (c: Context<AppEnv>, caller: Caller) => {
     if (c.req.method === 'POST') {
-      const mcpClient = await c.req.raw
+      const body = await c.req.raw
         .clone()
         .json()
-        .then(mcpClientFrom, () => undefined);
+        .catch(() => undefined);
+      const methods = mcpMethodsFrom(body);
+      if (methods.length > 0) {
+        logger.debug(`[mcp] ${methods.join(', ')}`, {
+          ...c.get('client'),
+          methods,
+          bound: caller.topic !== undefined,
+        });
+      }
+      const mcpClient = mcpClientFrom(body);
       if (mcpClient)
-        logger.info('mcp client initialized', {
+        logger.info('[mcp] client initialized', {
           ...c.get('client'),
           ...mcpClient,
           bound: caller.topic !== undefined,

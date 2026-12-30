@@ -50,7 +50,7 @@ describe('tool logging', () => {
     await callTool(app, ToolName.GetAccount);
     const line = logs
       .map((l) => JSON.parse(l) as Record<string, unknown>)
-      .find((l) => l.tool === ToolName.GetAccount);
+      .find((l) => l.tool === ToolName.GetAccount && l.ok === true);
     expect(line).toMatchObject({ level: 'warn', ok: true });
     expect(String(line?.msg)).toContain('slow');
   });
@@ -59,7 +59,10 @@ describe('tool logging', () => {
     const { app, logs } = setup(() => Response.json({ error: 'nope' }, { status: 418 }));
     await callTool(app, ToolName.GetAccount);
     const lines = logs.map((l) => JSON.parse(l) as Record<string, unknown>);
-    expect(lines.find((l) => l.tool === ToolName.GetAccount)).toMatchObject({ ok: false, error: '418' });
+    expect(lines.find((l) => l.tool === ToolName.GetAccount && l.ok === false)).toMatchObject({
+      ok: false,
+      error: '418',
+    });
   });
 
   it('names a transport failure', async () => {
@@ -70,7 +73,7 @@ describe('tool logging', () => {
     const broken = setup(() => new Response('x', { status: 503 }));
     await callTool(broken.app, ToolName.GetAccount);
     const lines = broken.logs.map((l) => JSON.parse(l) as Record<string, unknown>);
-    expect(lines.find((l) => l.tool === ToolName.GetAccount)).toMatchObject({
+    expect(lines.find((l) => l.tool === ToolName.GetAccount && l.ok === false)).toMatchObject({
       ok: false,
       error: 'transport',
     });
