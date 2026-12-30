@@ -21,7 +21,7 @@ describe('client identification in logs', () => {
       { 'User-Agent': 'claude-code/2.0.1' },
     );
     const lines = logs.map((l) => JSON.parse(l) as Record<string, unknown>);
-    expect(lines.find((l) => l.msg === 'mcp client initialized')).toMatchObject({
+    expect(lines.find((l) => l.msg === '[mcp] client initialized')).toMatchObject({
       clientName: 'claude-code',
       clientVersion: '2.0.1',
       userAgent: 'claude-code/2.0.1',
@@ -35,7 +35,7 @@ describe('client identification in logs', () => {
       headers: { ...MCP_HEADERS, Authorization: `Bearer ${USER_TOKEN}` },
     });
     expect(res.status).toBe(405);
-    expect(logs.join('\n')).not.toContain('mcp client initialized');
+    expect(logs.join('\n')).not.toContain('[mcp] client initialized');
   });
 
   it('serves a body that is not JSON without logging a client', async () => {
@@ -46,13 +46,13 @@ describe('client identification in logs', () => {
       body: 'not json',
     });
     expect(res.status).toBeGreaterThanOrEqual(400);
-    expect(logs.join('\n')).not.toContain('mcp client initialized');
+    expect(logs.join('\n')).not.toContain('[mcp] client initialized');
   });
 
   it('does not log a client for requests other than initialize', async () => {
     const { app, logs } = setup();
     await rpc(app, 'tools/list');
-    expect(logs.join('\n')).not.toContain('mcp client initialized');
+    expect(logs.join('\n')).not.toContain('[mcp] client initialized');
   });
 });
 
@@ -403,7 +403,7 @@ describe('/mcp tools', () => {
     const broken = setup(() => ndjson([null]));
     const reply = await callTool(broken.app, ToolName.PollMessages, { topic: 't' });
     expect(reply.body.result?.content?.[0]?.text).toBe('Internal error');
-    expect(broken.logs.join('\n')).toContain('tool failed unexpectedly');
+    expect(broken.logs.join('\n')).toContain('[tool] failed unexpectedly');
     expect(logs.length).toBeGreaterThan(0);
   });
 
@@ -411,7 +411,7 @@ describe('/mcp tools', () => {
     const { app, logs } = setup(() => ntfyError(429, 42901, 'limit reached'));
     await callTool(app, ToolName.PublishNotification, { topic: 't', message: 'x' });
     const lines = logs.map((l) => JSON.parse(l) as Record<string, unknown>);
-    expect(lines.find((l) => l.tool === ToolName.PublishNotification)).toMatchObject({
+    expect(lines.find((l) => l.tool === ToolName.PublishNotification && l.ok === false)).toMatchObject({
       ok: false,
       error: '42901',
     });
@@ -422,7 +422,7 @@ describe('/mcp tools', () => {
     await callTool(app, ToolName.PublishNotification, { topic: 'SECRET-TOPIC', message: 'PRIVATE-TEXT' });
     const line = logs
       .map((l) => JSON.parse(l) as Record<string, unknown>)
-      .find((l) => l.tool === ToolName.PublishNotification);
+      .find((l) => l.tool === ToolName.PublishNotification && l.ok === true);
     expect(line).toMatchObject({ ok: true, chars: expect.any(Number) as number });
     expect(logs.join('\n')).not.toMatch(/SECRET-TOPIC|PRIVATE-TEXT|tk_usertoken/);
   });

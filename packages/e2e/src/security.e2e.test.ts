@@ -68,7 +68,7 @@ describe('security', () => {
       message: 'PRIVATE MESSAGE',
     });
     const raw = await world.worker.rawLogs();
-    expect(raw).toContain('tool publish_notification');
+    expect(raw).toContain('[tool] publish_notification');
     for (const secret of [ALICE.token, 'secret-topic', 'PRIVATE']) expect(raw).not.toContain(secret);
   });
 
@@ -78,7 +78,7 @@ describe('security', () => {
       { Authorization: `Bearer ${ALICE.token}`, 'CF-Connecting-IP': '203.0.113.4' },
       'tools/list',
     );
-    const line = (await world.worker.logs()).find((l) => l.msg.startsWith('POST /mcp'));
+    const line = (await world.worker.logs()).find((l) => l.msg.startsWith('[http] POST /mcp'));
     expect(line).toMatchObject({
       ip: '203.0.113.4',
       tokenId: expect.stringMatching(/^[0-9a-f]{12}$/) as string,
